@@ -5,7 +5,7 @@ from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, device_registry as dr
 
 from .const import DOMAIN, DEFAULT_SCAN_INTERVAL, build_resource_url
 from .coordinator import XtendDataUpdateCoordinator
@@ -31,6 +31,36 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = XtendDataUpdateCoordinator(hass, resource, scan_interval)
 
     await coordinator.async_config_entry_first_refresh()
+
+    # Register hub and child devices using via_device_id (via_device deprecated in HA 2026.8, removed in 2027.8)
+    device_reg = dr.async_get(hass)
+    api_device_kwargs: dict = {
+        "config_entry_id": entry.entry_id,
+        "identifiers": {(DOMAIN, entry.entry_id)},
+        "name": "Intergas API",
+        "manufacturer": "Intergas",
+        "model": "Local",
+    }
+    if host:
+        api_device_kwargs["connections"] = {("ip", host)}
+    api_device = device_reg.async_get_or_create(**api_device_kwargs)
+
+    device_reg.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, f"{entry.entry_id}_xtend")},
+        name="Intergas Xtend",
+        manufacturer="Intergas",
+        model="Xtend",
+        via_device_id=api_device.id,
+    )
+    device_reg.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, f"{entry.entry_id}_xtreme")},
+        name="Intergas Xtreme",
+        manufacturer="Intergas",
+        model="Xtreme",
+        via_device_id=api_device.id,
+    )
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
 

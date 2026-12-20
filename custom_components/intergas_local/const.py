@@ -26,6 +26,19 @@ ERROR_CODES = {
     21: "xtp_device_water_outlet",
     22: "xtp_device_refrigerant_liquid",
     23: "xtp_device_refrigerant_gas",
+    24: "large_toutdoor_drop",
+    25: "defrost_failed_watertemp_low",
+    26: "defrost_failed_refrigerant",
+    27: "condensor_temp_too_high_odu",
+    28: "active_defrost_prohibited",
+    29: "compressor_starts_too_often",
+    30: "abnormal_compressor_stop",
+    31: "protection_defrost_too_often",
+    32: "water_temp_too_low",
+    33: "unexpected_4way_valve_pos_odu",
+    34: "unexpected_4way_valve_pos_idu",
+    35: "cooling_refrigerant_liquid_low",
+    36: "4way_valve_fault",
     128: "ac_bus_voltage_high",
     129: "ac_bus_voltage_low",
     130: "dc_bus_overvoltage",
@@ -45,7 +58,28 @@ ERROR_CODES = {
     144: "condensing_temp_high_error",
     145: "odu_idu_communication_error",
     146: "dc_bus_undervoltage",
+    147: "fault_odu_onboard_eeprom_fault",
+    148: "fault_odu_refrigerant_liquid_temperature",
+    149: "fault_odu_refrigerant_gas_temperature",
+    150: "fault_odu_water_outlet_temperature",
+    151: "fault_odu_water_inlet_temperature",
+    152: "fault_odu_gas_leakage_sensor",
+    153: "fault_odu_lp_switch",
+    154: "fault_odu_hp_switch",
+    155: "fault_odu_water_pressure_switch",
+    156: "fault_odu_water_flow_sensor",
+    157: "fault_odu_mcu_eeprom_error",
+    158: "fault_odu_system_reset_error",
+    159: "fault_odu_ac_input_current_protection",
+    160: "fault_odu_suction_low_protection",
+    161: "fault_odu_ambient_protection",
+    162: "fault_odu_water_inlet_protection",
+    163: "fault_odu_water_outlet_protection",
+    164: "fault_odu_ac_refrigerant_gas_protection",
+    165: "fault_odu_ac_refrigerant_liquid_protection",
+    166: "fault_odu_identification_plate_fault",
     255: "no_error",
+    65535: "unconnected",
 }
 
 HEAT_PUMP_MODES = {
@@ -69,6 +103,7 @@ NOTIFICATION_CODES = {
     0: "PARAMETER_OUT_OF_BOUNDS",
     1: "LOW_PRESSURE",
     2: "NO_PRESSURE",
+    7: "INVALID_MODBUS_ADDRESS_ODU",
     8: "XTP_FAULT_HP_OFF",
     9: "HEATPUMP_SELECT_PHASE",
     10: "HEATPUMP_REMOTE_OF",
@@ -84,17 +119,24 @@ NOTIFICATION_CODES = {
     21: "NO_FLOW_CH_CIRCUIT",
     22: "FLOW_CONTROL_DISABLED",
     23: "COMMISSIONING_LOW_FLOW",
+    24: "FLOW_SENSOR_INSTALL_ERROR",
     26: "RTC_TIME_INVALID",
     27: "RTC_CLOCK",
+    28: "SERVICE_NOTIFICATION",
+    29: "SUPPLY_SENSOR_REQUIRED",
+    30: "ON_OFF_BOILER_MISSING_T43",
     31: "_UNKNOWN",
     32: "DEFROST_TIMEOUT",
     33: "DEFROST_MONITOR_TIMEOUT",
+    34: "HEATPUMP_SELFTEST_FAILED",
     37: "SENSOR_HP_RETURN",
     38: "SENSOR_HP_SUPPLY",
     39: "SENSOR_SYSTEM_SUPPLY",
     40: "SENSOR_OUTDOOR",
     41: "SENSOR_CONDENSOR_REF_LIQ",
     42: "SENSOR_CONDENSOR_REF_GAS",
+    43: "SENSOR_AUX_1",
+    44: "SENSOR_AUX_2",
     46: "SENSOR_BOILER_RETURN",
     47: "SENSOR_BOILER_SUPPLY",
     48: "BOILER_FLOW_TOO_HIGH",
@@ -104,8 +146,59 @@ NOTIFICATION_CODES = {
     52: "BOILER_OPENTHERM_FAULT",
     53: "BOILER_BOILER_SETTING_MAX",
     54: "BOILER_NO_CH_REPONSE",
+    55: "BOILER_NOTIFICATION",
+    56: "BOILER_TEMP_TOO_HIGH",
+    57: "BOILER_MAX_TEMP_TOO_LOW",
+    58: "CH_TEMP_PROTECTION_ACTIVE",
     60: "THERMOSTAT_VERSION",
+    61: "THERMOSTAT_AUTODETECT_FLOW_FAULT",
+    70: "INDOOR_UNIT_ERROR",
+    71: "HP_WATER_FLOW_TOO_LOW",
+    72: "HP_WATER_FLOW_TOO_LOW_DEFROST",
     73: "REFRIDGERANT_LOW",
+    74: "HP_DEFROST_STOP_LOW_WATER_TEMP",
+    75: "COMPRESSOR_RUNTIME_TOO_SHORT",
+    80: "WIFI_NO_COMMUNICATION",
+    81: "SENSOR_HP_SUPPLY_CAL_OUT_OF_BOUND",
+    82: "SENSOR_SYSTEM_SUPPLY_CAL_OUT_OF_BOUND",
+    83: "OUTDOOR_TEMP_REQUIRED_MISSING",
+    84: "BOOTLOADER_STAGE1_UPDATE_FAILED",
+    85: "ODU_NOT_CAPABLE_OF_COOLING",
+    86: "SYSTEM_NOT_CAPABLE_OF_COOLING",
+    90: "DHW_SENSOR_CONFIG_ERROR",
+    91: "DHW_SENSOR_READ_ERROR",
+    92: "DHW_SWITCH_CONFIG_ERROR",
+    93: "DHW_VALVE_CONFIG_ERROR",
+    94: "LEGIONELLA_PREVENTION_FAILED",
+    95: "THREE_WAY_VALVE_FAULT",
+    96: "DHW_NO_TEMP_INCREASE",
+    100: "BOOTLOADER_STAGE2_UPDATE_INVALID",
+    101: "BOOTLOADER_STAGE2_UPDATE_FAILED",
+    102: "BOOTLOADER_STAGE2_UPDATE_REVERTED",
+    103: "BOOTLOADER_STAGE2_UPDATE_MISSING_DEPS",
+    104: "BOOTLOADER_STAGE2_UPDATE_UNKNOWN_ERROR",
+    110: "MAIN_APP_UPDATE_INVALID",
+    111: "MAIN_APP_UPDATE_FAILED",
+    112: "MAIN_APP_UPDATE_REVERTED",
+    113: "MAIN_APP_UPDATE_MISSING_DEPS",
+    114: "MAIN_APP_UPDATE_UNKNOWN_ERROR",
+    120: "UI_UPDATE_INVALID",
+    121: "UI_UPDATE_FAILED",
+    122: "UI_UPDATE_REVERTED",
+    123: "UI_UPDATE_MISSING_DEPS",
+    124: "UI_UPDATE_UNKNOWN_ERROR",
+    130: "KEYSTORE_UPDATE_INVALID",
+    131: "KEYSTORE_UPDATE_FAILED",
+    132: "KEYSTORE_UPDATE_REVERTED",
+    133: "KEYSTORE_UPDATE_MISSING_DEPS",
+    134: "KEYSTORE_UPDATE_UNKNOWN_ERROR",
+    140: "FILESYSTEM_UPDATE_INVALID",
+    141: "FILESYSTEM_UPDATE_FAILED",
+    142: "FILESYSTEM_UPDATE_REVERTED",
+    143: "FILESYSTEM_UPDATE_MISSING_DEPS",
+    144: "FILESYSTEM_UPDATE_UNKNOWN_ERROR",
+    150: "KEYSTORE_BACKUP_FAILED",
+    151: "INVALID_HARDWARE_UPDATE_BLOCKED",
     255: "-",
 }
 
@@ -128,6 +221,7 @@ LOCKOUT_CODES = {
     38: "SENSOR_HP_SUPPLY",
     39: "SENSOR_SYSTEM_SUPPLY",
     40: "SENSOR_OUTDOOR",
+    41: "SENSOR_OUTDOOR_NOT_CONNECTED",
     42: "SENSOR_CONDENSOR_REF_GAS",
     46: "SENSOR_BOILER_RETURN",
     47: "SENSOR_BOILER_SUPPLY",
@@ -142,27 +236,71 @@ HEAT_DEMAND_STATUS = {
     15: "boiler_ext",
     24: "frost",
     37: "ch_rf",
+    51: "dhw_int",
     85: "sensortest",
     86: "commissioning",
     87: "crankheating",
+    88: "commissioning_waiting",
     102: "ch",
     103: "ch_wait",
     104: "defrosting",
+    105: "defrosting_wait",
+    106: "defrosting_wait_flow",
+    107: "ch_blocked_by_sgready",
+    108: "ch_wait_dhw_active",
+    109: "ch_concrete_drying",
     117: "starting_cooling",
     118: "cooling",
     119: "cooling_wait",
+    120: "cooling_blocked_by_sgready",
+    121: "cooling_waiting_for_flow",
+    122: "cooling_condense_protection",
+    123: "cooling_floor_thermostat_off",
     126: "standby",
     127: "off",
     153: "postrun_boiler",
     170: "service",
+    171: "heatpump_selftest",
     189: "postrun_cooling",
     204: "dhw",
     205: "dhw_hreco",
+    206: "dhw_legionella_prevention",
+    207: "dhw_wait",
     230: "starting_ch",
     231: "postrun_ch",
     240: "boiler_int",
     255: "heatup",
 }
+
+BLOCK_REASON_CODES = {
+    0: "none",
+    1: "no_demand",
+    2: "lockout",
+    3: "heatpump_fault",
+    4: "cold_start_override",
+    5: "overtemperature",
+    6: "passive_defrost",
+    7: "active_defrost_prohibited",
+    8: "sensor_calibration",
+    32: "outside_odu_oprange",
+    33: "high_watertemp",
+    34: "low_outdoortemp",
+    35: "sgready",
+    36: "boiler_only_op",
+    37: "clock_program",
+    38: "cop_low",
+    39: "no_tod_sensor",
+    40: "low_watertemp",
+    41: "high_outdoortemp",
+    42: "dhw_backup_active",
+    43: "dm_control_stop",
+    44: "external_power_limit",
+    45: "cooling_condense_prot",
+    46: "cooling_floor_thermostat",
+    255: "unknown",
+}
+BLOCK_REASON_UNKNOWN = "unknown"
+BLOCK_REASON_OPTIONS = list(dict.fromkeys(BLOCK_REASON_CODES.values()))
 
 SYSTEM_STATUS = {
     0: "Monitor lockout",
@@ -193,9 +331,27 @@ XTREME_BURNER_STATUS = {
     128: "Lockout",
 }
 
-# Observed values of f9f2 (bivalent_service_flags); meanings derived empirically.
-# Bit 3 is always set, bit 7 = heat pump demand, bits 2/8 = boiler demand,
-# bits 9+11 = boiler firing, bit 14 = defrosting.
+# Official 16-bit flags of f9f2 (bivalent_service_flags) from Intergas Xtend web-app.
+F9F2_BITS = {
+    0: "HeatpumpNotAllowed",
+    1: "HPFailedBackupActive",
+    2: "BoilerNeeded",
+    3: "HPCopEfficiencyOkay",
+    4: "InitialDelayDone",
+    5: "StartWithBoilerImmediatly",
+    6: "BackupReqPrev",
+    7: "HeatpumpRequested",
+    8: "BoilerRequested",
+    9: "BoilerActualState",
+    10: "BoilerOpenLoopControl",
+    11: "BoilerFlameDetected",
+    12: "BoilerFlameDurShort",
+    13: "LowLoadDetected",
+    14: "DefrostActive",
+    15: "BlockHpClockProgram",
+}
+
+# Known exact values kept for backward compatibility.
 F9F2_STATUS = {
     8: "idle",
     136: "heat_pump_demand",
@@ -210,12 +366,96 @@ F9F2_STATUS = {
     19356: "defrost_boiler_firing",
 }
 F9F2_UNKNOWN = "unknown"
-F9F2_OPTIONS = list(dict.fromkeys(F9F2_STATUS.values())) + [F9F2_UNKNOWN]
+F9F2_OPTIONS = [
+    "idle",
+    "heat_pump_demand",
+    "heat_pump_active",
+    "heat_pump_low_load",
+    "heat_pump_boiler_demand",
+    "heat_pump_boiler_firing",
+    "boiler_demand",
+    "boiler_firing",
+    "hp_fault_boiler_demand",
+    "hp_fault_boiler_firing",
+    "hp_blocked",
+    "hp_blocked_boiler_demand",
+    "hp_blocked_boiler_firing",
+    "clock_block_boiler_demand",
+    "clock_block_boiler_firing",
+    "cop_low_boiler_demand",
+    "cop_low_boiler_firing",
+    "defrost",
+    "defrost_boiler_demand",
+    "defrost_boiler_firing",
+    F9F2_UNKNOWN,
+]
 
-# Bits of f9f2 (bivalent_service_flags), derived empirically from observed values:
-# 8 = idle (bit 3), 152 = heat pump only, 412 = heat pump + boiler.
-HEAT_PUMP_DEMAND_MASK = (1 << 4) | (1 << 7)
-BOILER_DEMAND_MASK = (1 << 2) | (1 << 8)
+
+def decode_f9f2_flags(raw: int) -> list[str]:
+    """Return all active official Intergas flag names for f9f2."""
+    return [name for bit, name in F9F2_BITS.items() if (raw >> bit) & 1]
+
+
+def decode_f9f2_status(raw: int) -> str:
+    """Decode f9f2 bitmask into a Home Assistant ENUM state."""
+    if raw in F9F2_STATUS:
+        return F9F2_STATUS[raw]
+
+    hp_not_allowed = bool(raw & (1 << 0))
+    hp_failed_backup = bool(raw & (1 << 1))
+    cop_ok = bool(raw & (1 << 3))
+    delay_done = bool(raw & (1 << 4))
+    hp_req = bool(raw & (1 << 7))
+    boiler_req = bool(raw & (1 << 8))
+    boiler_firing = bool(raw & (1 << 9)) or bool(raw & (1 << 11))
+    low_load = bool(raw & (1 << 13))
+    defrost = bool(raw & (1 << 14))
+    hp_clock_blocked = bool(raw & (1 << 15))
+
+    if defrost:
+        if boiler_firing:
+            return "defrost_boiler_firing"
+        if boiler_req:
+            return "defrost_boiler_demand"
+        return "defrost"
+
+    if hp_failed_backup:
+        return "hp_fault_boiler_firing" if boiler_firing else "hp_fault_boiler_demand"
+
+    if hp_clock_blocked:
+        return "clock_block_boiler_firing" if boiler_firing else "clock_block_boiler_demand"
+
+    if hp_not_allowed:
+        if boiler_firing:
+            return "hp_blocked_boiler_firing"
+        if boiler_req:
+            return "hp_blocked_boiler_demand"
+        return "hp_blocked"
+
+    if not cop_ok and (boiler_firing or boiler_req):
+        return "cop_low_boiler_firing" if boiler_firing else "cop_low_boiler_demand"
+
+    if hp_req and boiler_firing:
+        return "heat_pump_boiler_firing"
+    if hp_req and boiler_req:
+        return "heat_pump_boiler_demand"
+    if boiler_firing:
+        return "boiler_firing"
+    if boiler_req:
+        return "boiler_demand"
+    if hp_req and low_load:
+        return "heat_pump_low_load"
+    if hp_req and delay_done:
+        return "heat_pump_active"
+    if hp_req:
+        return "heat_pump_demand"
+
+    return "idle"
+
+
+# Official f9f2 bits used by Intergas Xtend web-app (10.d1132c55.js / app.da72efe7.js):
+HEAT_PUMP_DEMAND_MASK = 1 << 7  # HeatpumpRequested
+BOILER_DEMAND_MASK = 1 << 8     # BoilerRequested
 
 API_CODES = [
     "4133",
@@ -224,6 +464,7 @@ API_CODES = [
     "5041",
     "5077",
     "5088",
+    "50b5",  # gas_meter_ch_previous_day (m³, divisor 100)
     "50f2",
     "623c",
     "625b",
@@ -264,6 +505,7 @@ API_CODES = [
     "7e51",
     "7e7a",
     "7ed3",
+    "7fec",
     "8434",
     "844c",
     "848e",
@@ -278,6 +520,7 @@ API_CODES = [
     "8ecc",
     "8edb",
     "8ef9",
+    "99a2",  # gas_meter_ch_today (m³, divisor 100)
     "f9f2",
 ]
 
@@ -308,16 +551,14 @@ def build_device_infos(entry_id: str, host: str | None) -> tuple[dict, dict, dic
         "identifiers": {(DOMAIN, f"{entry_id}_xtend")},
         "name": "Intergas Xtend",
         "manufacturer": "Intergas",
-        "model": "Xtend",
-        "via_device": (DOMAIN, entry_id),
+        "model": "Xtend"
     }
 
     xtreme_device_info = {
         "identifiers": {(DOMAIN, f"{entry_id}_xtreme")},
         "name": "Intergas Xtreme",
         "manufacturer": "Intergas",
-        "model": "Xtreme",
-        "via_device": (DOMAIN, entry_id),
+        "model": "Xtreme"
     }
 
     return device_info, xtend_device_info, xtreme_device_info

@@ -20,11 +20,12 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
+    BLOCK_REASON_CODES,
+    BLOCK_REASON_OPTIONS,
+    BLOCK_REASON_UNKNOWN,
     DOMAIN,
     ERROR_CODES,
     F9F2_OPTIONS,
-    F9F2_STATUS,
-    F9F2_UNKNOWN,
     HEAT_DEMAND_STATUS,
     HEAT_PUMP_MODES,
     LOCKOUT_CODES,
@@ -33,6 +34,8 @@ from .const import (
     WORKING_MODES,
     XTREME_BURNER_STATUS,
     build_device_infos,
+    decode_f9f2_flags,
+    decode_f9f2_status,
 )
 from .coordinator import XtendDataUpdateCoordinator
 
@@ -125,22 +128,31 @@ def _f9f2_state(data: dict[str, Any]) -> str | None:
     raw = _as_int(data, "f9f2")
     if raw is None:
         return None
-    return F9F2_STATUS.get(int(raw), F9F2_UNKNOWN)
+    return decode_f9f2_status(int(raw))
+
+
+def _block_reason_state(data: dict[str, Any]) -> str | None:
+    raw = _as_int(data, "7fec")
+    if raw is None:
+        return None
+    return BLOCK_REASON_CODES.get(int(raw), BLOCK_REASON_UNKNOWN)
 
 
 SENSOR_DEFINITIONS: list[XtendSensorSpec] = [
     XtendSensorSpec("4133", "xtend_errorCode", lambda d: _mode_name(d, "4133", ERROR_CODES), icon="mdi:alert-circle-outline", entity_category=EntityCategory.DIAGNOSTIC, translation_key="error_code"),
     XtendSensorSpec("47e0", "xtend_software_version", lambda d: _as_raw_value(d, "47e0"), entity_category=EntityCategory.DIAGNOSTIC, translation_key="software_version"),
     XtendSensorSpec("f9f2", "xtend_f9f2", lambda d: _f9f2_state(d), device_class=SensorDeviceClass.ENUM, options=F9F2_OPTIONS, icon="mdi:flag-outline", entity_category=EntityCategory.DIAGNOSTIC, translation_key="status_flags"),
+    XtendSensorSpec("7fec", "xtend_block_reason", lambda d: _block_reason_state(d), device_class=SensorDeviceClass.ENUM, options=BLOCK_REASON_OPTIONS, icon="mdi:hand-back-right-off-outline", entity_category=EntityCategory.DIAGNOSTIC, translation_key="block_reason"),
     XtendSensorSpec("503e", "xtend_currentHpPowerThermal", lambda d: _as_float(d, "503e", divisor=1000), unit="kW", device_class=SensorDeviceClass.POWER, state_class=SensorStateClass.MEASUREMENT, icon="mdi:thermometer-lines", translation_key="current_heat_pump_power_thermal"),
     XtendSensorSpec("5041", "xtend_currentCop", lambda d: _as_float(d, "5041", divisor=10), unit="thermal/kWh", state_class=SensorStateClass.MEASUREMENT, icon="mdi:gauge", translation_key="current_cop"),
     XtendSensorSpec("5077", "xtend_currentPowerThermal", lambda d: _as_float(d, "5077", divisor=1000), unit="kW", device_class=SensorDeviceClass.POWER, state_class=SensorStateClass.MEASUREMENT, icon="mdi:thermometer-lines", translation_key="current_power_thermal"),
     XtendSensorSpec("5088", "xtend_currentBoilerPowerThermal", lambda d: _as_float(d, "5088", divisor=1000), unit="kW", device_class=SensorDeviceClass.POWER, state_class=SensorStateClass.MEASUREMENT, icon="mdi:thermometer-lines", translation_key="current_boiler_power_thermal"),
+    XtendSensorSpec("50b5", "xtreme_gas_meter_ch_previous_day", lambda d: _as_float(d, "50b5", divisor=100), unit="m³", device_class=SensorDeviceClass.GAS, state_class=None, icon="mdi:meter-gas-outline", is_xtreme=True, translation_key="gas_meter_ch_previous_day"),
     XtendSensorSpec("50f2", "xtend_currentPowerElectric", lambda d: _as_int(d, "50f2"), unit="W", device_class=SensorDeviceClass.POWER, state_class=SensorStateClass.MEASUREMENT, icon="mdi:power-plug-outline", translation_key="current_power_electric"),
     XtendSensorSpec("777d", "xtend_heatpumpMode", lambda d: _mode_name(d, "777d", HEAT_PUMP_MODES), icon="mdi:fire", translation_key="heat_pump_mode"),
     XtendSensorSpec("79b3", "xtend_roomtemperature_1", lambda d: _as_float(d, "79b3", divisor=100), unit="°C", device_class=SensorDeviceClass.TEMPERATURE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:home-thermometer-outline", translation_key="room_temperature"),
     XtendSensorSpec("6280", "xtend_tHpReturn", lambda d: _as_float(d, "6280", divisor=100), unit="°C", device_class=SensorDeviceClass.TEMPERATURE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:water-thermometer-outline", translation_key="heat_pump_return_temperature"),
-    XtendSensorSpec("629c", "xtend_fSystem", lambda d: _as_float(d, "629c", divisor=100), unit="l/min", device_class=SensorDeviceClass.VOLUME_FLOW_RATE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:waves-arrow-right", translation_key="system_flow"),
+    XtendSensorSpec("629c", "xtend_fSystem", lambda d: _as_float(d, "629c", divisor=100), unit="L/min", device_class=SensorDeviceClass.VOLUME_FLOW_RATE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:waves-arrow-right", translation_key="system_flow"),
     XtendSensorSpec("62d1", "xtend_tOutdoor", lambda d: _as_float(d, "62d1", divisor=100), unit="°C", device_class=SensorDeviceClass.TEMPERATURE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:sun-thermometer-outline", translation_key="outdoor_temperature"),
     XtendSensorSpec("62e7", "xtend_tHpSupply", lambda d: _as_float(d, "62e7", divisor=100), unit="°C", device_class=SensorDeviceClass.TEMPERATURE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:water-thermometer", translation_key="heat_pump_supply_temperature"),
     XtendSensorSpec("63b3", "xtend_electricEnergyHeating", lambda d: _as_int(d, "63b3"), unit="kWh", device_class=SensorDeviceClass.ENERGY, state_class=SensorStateClass.TOTAL_INCREASING, icon="mdi:power-plug-outline", translation_key="electric_energy_heating"),
@@ -149,8 +161,7 @@ SENSOR_DEFINITIONS: list[XtendSensorSpec] = [
     XtendSensorSpec("6505", "xtend_suctionTemperature", lambda d: _as_float(d, "6505", divisor=100), unit="°C", device_class=SensorDeviceClass.TEMPERATURE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:coolant-temperature", translation_key="suction_temperature"),
     XtendSensorSpec("6578", "xtend_workingMode", lambda d: _mode_name(d, "6578", WORKING_MODES), icon="mdi:fire", translation_key="working_mode"),
     XtendSensorSpec("6579", "xtend_suctionPressure", lambda d: _as_float(d, "6579", divisor=100), unit="bar", device_class=SensorDeviceClass.PRESSURE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:timeline-clock-outline", translation_key="suction_pressure"),
-    XtendSensorSpec("65a7", "xtend_actualFrequency", lambda d: _as_float(d, "65a7", divisor=100), unit="hertz", device_class=SensorDeviceClass.FREQUENCY, state_class=SensorStateClass.MEASUREMENT, icon="mdi:sine-wave", translation_key="compressor_frequency"),
-    XtendSensorSpec("65b0", "xtend_exhaustPressure", lambda d: _as_float(d, "65b0", divisor=100), unit="bar", device_class=SensorDeviceClass.PRESSURE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:timeline-clock-outline", translation_key="exhaust_pressure"),
+    XtendSensorSpec("65a7", "xtend_actualFrequency", lambda d: _as_float(d, "65a7", divisor=100), unit="Hz", device_class=SensorDeviceClass.FREQUENCY, state_class=SensorStateClass.MEASUREMENT, icon="mdi:sine-wave", translation_key="compressor_frequency"),    XtendSensorSpec("65b0", "xtend_exhaustPressure", lambda d: _as_float(d, "65b0", divisor=100), unit="bar", device_class=SensorDeviceClass.PRESSURE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:timeline-clock-outline", translation_key="exhaust_pressure"),
     XtendSensorSpec("65c1", "xtend_coilTemperature", lambda d: _as_float(d, "65c1", divisor=100), unit="°C", device_class=SensorDeviceClass.TEMPERATURE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:coolant-temperature", translation_key="coil_temperature"),
     XtendSensorSpec("65d9", "xtend_exhaustTemperature", lambda d: _as_float(d, "65d9", divisor=100), unit="°C", device_class=SensorDeviceClass.TEMPERATURE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:coolant-temperature", translation_key="exhaust_temperature"),
     XtendSensorSpec("6a53", "xtend_startDefrostCounter", lambda d: _as_raw_value(d, "6a53"), icon="mdi:counter", entity_category=EntityCategory.DIAGNOSTIC, translation_key="defrost_start_count"),
@@ -178,7 +189,7 @@ SENSOR_DEFINITIONS: list[XtendSensorSpec] = [
     XtendSensorSpec("625b", "xtreme_tBoilerSupply", lambda d: _as_float(d, "625b", divisor=100), unit="°C", device_class=SensorDeviceClass.TEMPERATURE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:water-thermometer", is_xtreme=True, translation_key="boiler_supply_temperature"),
     XtendSensorSpec("623c", "xtreme_tBoilerReturn", lambda d: _as_float(d, "623c", divisor=100), unit="°C", device_class=SensorDeviceClass.TEMPERATURE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:water-thermometer-outline", is_xtreme=True, translation_key="boiler_return_temperature"),
     XtendSensorSpec("7e7a", "xtreme_burner_status", lambda d: _mode_name(d, "7e7a", XTREME_BURNER_STATUS), icon="mdi:fire", is_xtreme=True, translation_key="burner_status"),
-    XtendSensorSpec("7191", "xtreme_gas_meter_ch", lambda d: _as_float(d, "7191", divisor=10000), unit="m³", device_class=SensorDeviceClass.VOLUME, state_class=SensorStateClass.TOTAL_INCREASING, icon="mdi:gauge", is_xtreme=True, translation_key="gas_meter_ch"),
+    XtendSensorSpec("7191", "xtreme_gas_meter_ch", lambda d: _as_float(d, "7191", divisor=10000), unit="m³", device_class=SensorDeviceClass.GAS, state_class=SensorStateClass.TOTAL_INCREASING, icon="mdi:gauge", is_xtreme=True, translation_key="gas_meter_ch"),
     XtendSensorSpec("8e1e", "xtreme_boiler_ot_slave_version", lambda d: _as_raw_value(d, "8e1e"), icon="mdi:check-decagram", is_xtreme=True, entity_category=EntityCategory.DIAGNOSTIC, translation_key="boiler_ot_slave_version"),
     XtendSensorSpec("8ecc", "xtreme_boiler_ot_slave_opentherm_version", lambda d: _as_raw_value(d, "8ecc"), icon="mdi:check-decagram", is_xtreme=True, entity_category=EntityCategory.DIAGNOSTIC, translation_key="boiler_ot_protocol_version"),
     XtendSensorSpec("8edb", "xtreme_boiler_ot_dhw_temperature", lambda d: _as_float(d, "8edb", divisor=100), unit="°C", device_class=SensorDeviceClass.TEMPERATURE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:water-thermometer", is_xtreme=True, translation_key="boiler_dhw_temperature"),
@@ -192,7 +203,8 @@ SENSOR_DEFINITIONS: list[XtendSensorSpec] = [
     XtendSensorSpec("8434", "xtreme_boiler_ot_control_setpoint", lambda d: _as_float(d, "8434", divisor=100), unit="°C", device_class=SensorDeviceClass.TEMPERATURE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:thermometer", is_xtreme=True, translation_key="boiler_control_setpoint"),
     XtendSensorSpec("84d1", "xtreme_boiler_ot_modulation_level", lambda d: _as_float(d, "84d1", divisor=100), unit="%", state_class=SensorStateClass.MEASUREMENT, icon="mdi:percent", is_xtreme=True, translation_key="boiler_modulation_level"),
     XtendSensorSpec("844c", "xtreme_boiler_ot_ch_pressure", lambda d: _as_float(d, "844c", divisor=100), unit="bar", state_class=SensorStateClass.MEASUREMENT, icon="mdi:timeline-clock", is_xtreme=True, translation_key="boiler_ch_pressure"),
-    XtendSensorSpec("8e18", "xtreme_boiler_ot_flame_loss", lambda d: _as_int(d, "8e18"), icon="mdi:counter", is_xtreme=True, entity_category=EntityCategory.DIAGNOSTIC, translation_key="boiler_flame_loss_count"),
+    XtendSensorSpec("8e18", "xtreme_boiler_ot_flame_loss", lambda d: _as_int(d, "8e18"), icon="mdi:counter", is_xtreme=True, entity_category=EntityCategory.DIAGNOSTIC, translation_key="boiler_flame_loss_count"),     
+    XtendSensorSpec("99a2", "xtreme_gas_meter_ch_today", lambda d: _as_float(d, "99a2", divisor=100), unit="m³", device_class=SensorDeviceClass.GAS, state_class=SensorStateClass.TOTAL_INCREASING, icon="mdi:meter-gas", is_xtreme=True, translation_key="gas_meter_ch_today"),
     XtendSensorSpec("xtreme_delta_t", "xtreme_deltaT", lambda d: _calculate_delta_t(d, "625b", "623c"), unit="°C", device_class=SensorDeviceClass.TEMPERATURE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:thermometer-check", is_xtreme=True, translation_key="xtreme_delta_t"),
 ]
 
@@ -278,7 +290,7 @@ class XtendRawSensor(CoordinatorEntity[XtendDataUpdateCoordinator], SensorEntity
 
 class XtendLastUpdateSensor(CoordinatorEntity[XtendDataUpdateCoordinator], SensorEntity):
     """Last successful API update timestamp"""
-    
+
     def __init__(self, coordinator: XtendDataUpdateCoordinator, entry_id: str, device_info: dict[str, Any] | None = None) -> None:
         super().__init__(coordinator)
         self._attr_name = "Last Update"
@@ -315,18 +327,26 @@ class XtendSensorEntity(CoordinatorEntity[XtendDataUpdateCoordinator], SensorEnt
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
-        if self.entity_description.key != "f9f2":
-            return None
-        raw = _as_raw_value(self.coordinator.data or {}, "f9f2")
-        try:
-            number = int(str(raw))
-        except (TypeError, ValueError):
-            return None
-        return {
-            "value": number,
-            "binary": format(number, "016b"),
-            "bits_set": [bit for bit in range(16) if number >> bit & 1],
-        }
+        if self.entity_description.key == "f9f2":
+            raw = _as_raw_value(self.coordinator.data or {}, "f9f2")
+            try:
+                number = int(str(raw))
+            except (TypeError, ValueError):
+                return None
+            return {
+                "value": number,
+                "binary": format(number, "016b"),
+                "bits_set": [bit for bit in range(16) if number >> bit & 1],
+                "flags": decode_f9f2_flags(number),
+            }
+        if self.entity_description.key == "7fec":
+            raw = _as_raw_value(self.coordinator.data or {}, "7fec")
+            try:
+                number = int(str(raw))
+            except (TypeError, ValueError):
+                return None
+            return {"value": number}
+        return None
 
     @property
     def icon(self) -> str | None:

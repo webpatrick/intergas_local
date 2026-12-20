@@ -1,0 +1,202 @@
+{
+  "title": "Intergas Local",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Intergas Local einrichten",
+        "description": "Gib die IP-Adresse oder den Hostnamen deines Intergas-Geräts ein. Die Integration fügt die erforderliche Xtend/Xtreme-API-Abfrage automatisch hinzu.",
+        "data": {
+          "host": "IP-Adresse oder Host",
+          "scan_interval": "Abfrageintervall (Sekunden)"
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Der Host ist ungültig. Verwende eine IP-Adresse oder einen Hostnamen ohne Pfad."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Intergas Local aktualisieren",
+        "description": "Aktualisiere das Abfrageintervall für dieses Gerät.",
+        "data": {
+          "scan_interval": "Abfrageintervall (Sekunden)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "error_code": { "name": "Code Wärmepumpe" },
+      "software_version": { "name": "Firmware-Version" },
+      "status_flags": {
+        "name": "Statusflags",
+        "state": {
+          "idle": "Keine Wärmeanforderung",
+          "heat_pump_demand": "Wärmepumpe fordert Wärme an",
+          "heat_pump_active": "Wärmepumpe in Betrieb",
+          "heat_pump_low_load": "Wärmepumpe in Betrieb (Kleinstlast)",
+          "heat_pump_boiler_demand": "Wärmepumpe in Betrieb, Heizkessel angefordert",
+          "heat_pump_boiler_firing": "Wärmepumpe und Heizkessel in Betrieb",
+          "boiler_demand": "Heizkessel angefordert",
+          "boiler_firing": "Heizkessel in Betrieb",
+          "hp_fault_boiler_demand": "Wärmepumpenfehler, Heizkessel angefordert",
+          "hp_fault_boiler_firing": "Wärmepumpenfehler, Heizkessel in Betrieb",
+          "hp_blocked": "Wärmepumpe blockiert",
+          "hp_blocked_boiler_demand": "Wärmepumpe blockiert, Heizkessel angefordert",
+          "hp_blocked_boiler_firing": "Wärmepumpe blockiert, Heizkessel in Betrieb",
+          "clock_block_boiler_demand": "Wärmepumpensperre (Zeitprogramm), Heizkessel angefordert",
+          "clock_block_boiler_firing": "Wärmepumpensperre (Zeitprogramm), Heizkessel in Betrieb",
+          "cop_low_boiler_demand": "Niedriger COP, Heizkessel angefordert",
+          "cop_low_boiler_firing": "Niedriger COP, Heizkessel in Betrieb",
+          "defrost": "Abtauen",
+          "defrost_boiler_demand": "Abtauen, Heizkessel angefordert",
+          "defrost_boiler_firing": "Abtauen, Heizkessel in Betrieb",
+          "unknown": "Unbekannt"
+        }
+      },
+      "block_reason": {
+        "name": "Ursache Wärmepumpenblockade",
+        "state": {
+          "none": "Keine",
+          "no_demand": "Keine Wärmeanforderung",
+          "lockout": "Gesperrt",
+          "heatpump_fault": "Wärmepumpenfehler",
+          "cold_start_override": "Kaltstart, niedrige Wassertemperatur",
+          "overtemperature": "Vorlauftemperatur über der Solltemperatur",
+          "passive_defrost": "Passive Abtauung läuft",
+          "active_defrost_prohibited": "Aktive Abtauung blockiert",
+          "sensor_calibration": "Sensorkalibrierung aktiv",
+          "outside_odu_oprange": "Außeneinheit außerhalb des Betriebsbereiches",
+          "high_watertemp": "Rücklauftemperatur zu hoch",
+          "low_outdoortemp": "Außentemperatur zu niedrig",
+          "sgready": "Smart Grid Ready",
+          "boiler_only_op": "Nur Heizkesselbetrieb",
+          "clock_program": "Zeitprogramm",
+          "cop_low": "Niedriger COP",
+          "no_tod_sensor": "Kein Wert für die Außentemperatur",
+          "low_watertemp": "Wassertemperatur zu niedrig",
+          "high_outdoortemp": "Hohe Außentemperatur",
+          "dhw_backup_active": "Trinkwarmwasser-Unterstützung aktiv",
+          "dm_control_stop": "Kontrollierter Stopp bei niedriger Last",
+          "external_power_limit": "Externe Leistungsbegrenzung",
+          "cooling_condense_prot": "Kühlung durch Taupunktfühler blockiert",
+          "cooling_floor_thermostat": "Kühlung durch Fußbodenthermostat aus",
+          "unknown": "Unbekannt"
+        }
+      },
+      "current_heat_pump_power_thermal": { "name": "Aktuelle Wärmeleistung Wärmepumpe" },
+      "current_cop": { "name": "Aktueller COP" },
+      "current_power_thermal": { "name": "Gesamt Heizleistung" },
+      "current_boiler_power_thermal": { "name": "Aktuelle Wärmeleistung Heizkessel" },
+      "current_power_electric": { "name": "Elektrische Leistungsaufnahme" },
+      "heat_pump_mode": { "name": "Wärmepumpenmodus" },
+      "room_temperature": { "name": "Raumtemperatur" },
+      "heat_pump_return_temperature": { "name": "Rücklauf Wärmepumpe" },
+      "system_flow": { "name": "Volumenstrom" },
+      "outdoor_temperature": { "name": "Außentemperatur" },
+      "heat_pump_supply_temperature": { "name": "Vorlauf Wärmepumpe" },
+      "electric_energy_heating": { "name": "Stromverbrauch (Heizen)" },
+      "thermal_energy_boiler": { "name": "Wärmemenge (Heizkessel)" },
+      "thermal_energy_heating": { "name": "Wärmemenge (Wärmepumpe)" },
+      "suction_temperature": { "name": "Temperatur Verdichtereintritt" },
+      "working_mode": { "name": "Betriebsart" },
+      "suction_pressure": { "name": "Niederdruck" },
+      "compressor_frequency": { "name": "Verdichterfrequenz" },
+      "exhaust_pressure": { "name": "Hochdruck" },
+      "coil_temperature": { "name": "Verdampfungstemperatur" },
+      "exhaust_temperature": { "name": "Temperatur Verdichteraustritt" },
+      "defrost_start_count": { "name": "Abtauzyklen" },
+      "heating_start_count": { "name": "Anzahl der Verdichterstarts" },
+      "heating_operation_hours": { "name": "Betriebsstunden Verdichter" },
+      "condenser_refrigerant_gas_temperature": { "name": "Temperatur Verflüssigereintritt" },
+      "exhaust_overheat": { "name": "Überhitzung Verdichteraustritt" },
+      "subcooling_temperature": { "name": "Unterkühlung" },
+      "eev_steps": { "name": "Position des Expansionsventils" },
+      "fan_speed": { "name": "Ventilatordrehzahl" },
+      "condenser_refrigerant_liquid_temperature": { "name": "Temperatur Verflüssigeraustritt" },
+      "suction_overheat": { "name": "Überhitzung Verdichtereintritt" },
+      "power_on_count": { "name": "Einschaltzyklen" },
+      "power_on_hours": { "name": "Betriebsstunden unter Spannung" },
+      "requested_temperature": { "name": "Vorlauf-Sollwert" },
+      "room_temperature_setpoint": { "name": "Raumsollwert" },
+      "notification_code": { "name": "Meldecode" },
+      "lockout_code": { "name": "Fehlercode" },
+      "heat_demand_status": {
+        "name": "Gerätestatus",
+        "state": {
+          "opentherm": "OpenTherm",
+          "boiler_ext": "Externer Heizkessel",
+          "frost": "Frostschutz",
+          "ch_rf": "Heizbetrieb (RF-Thermostat)",
+          "dhw_int": "Trinkwarmwasserbetrieb starten",
+          "sensortest": "Fühlertest",
+          "commissioning": "Inbetriebnahme",
+          "crankheating": "Verdichter-Gehäuseheizung",
+          "commissioning_waiting": "Warten auf Aktion",
+          "ch": "Heizbetrieb",
+          "ch_wait": "Warten auf Heizbetrieb",
+          "defrosting": "Abtauen",
+          "defrosting_wait": "Warten auf Abtauen",
+          "defrosting_wait_flow": "Warten auf Abtauen (Volumenstrom)",
+          "ch_blocked_by_sgready": "Heizbetrieb durch Smart Grid blockiert",
+          "ch_wait_dhw_active": "Warten auf Heizbetrieb (Trinkwarmwasser aktiv)",
+          "ch_concrete_drying": "Protokoll Fußbodenheizung (Estrichtrocknung)",
+          "starting_cooling": "Kühlung starten",
+          "cooling": "Kühlen",
+          "cooling_wait": "Warten auf Kühlung",
+          "cooling_blocked_by_sgready": "Kühlung durch Smart Grid blockiert",
+          "cooling_waiting_for_flow": "Warten auf den Volumenstrom für die Kühlung",
+          "cooling_condense_protection": "Kühlung durch Taupunktfühler blockiert (X3, 1-2)",
+          "cooling_floor_thermostat_off": "Kühlung durch Fußbodenthermostat blockiert",
+          "standby": "Standby",
+          "off": "Ausgeschaltet",
+          "postrun_boiler": "Nachlauf Heizkessel",
+          "service": "Service",
+          "heatpump_selftest": "Selbsttest Wärmepumpe",
+          "postrun_cooling": "Nachlauf Kühlung",
+          "dhw": "Trinkwarmwasser",
+          "dhw_hreco": "Heizkessel Trinkwarmwasserbetrieb",
+          "dhw_legionella_prevention": "Legionellenschutzfunktion",
+          "dhw_wait": "Trinkwarmwasserbetrieb (warten)",
+          "starting_ch": "Heizbetrieb starten",
+          "postrun_ch": "Nachlauf Heizbetrieb",
+          "boiler_int": "Interner Heizkessel",
+          "heatup": "Aufheizen"
+        }
+      },
+      "water_pressure": { "name": "Wasserdruck" },
+      "system_status": { "name": "Systemstatus" },
+      "total_cop": { "name": "Gesamt-COP" },
+      "delta_t": { "name": "Delta T" },
+      "total_thermal_energy": { "name": "Gesamte Wärmemenge" },
+      "boiler_supply_temperature": { "name": "Vorlauf Heizkessel" },
+      "boiler_return_temperature": { "name": "Rücklauf Heizkessel" },
+      "burner_status": { "name": "Brennerstatus" },
+      "gas_meter_ch": { "name": "Gaszähler (Heizung)" },
+      "gas_meter_ch_today": { "name": "Gaszähler (Heizung, heute)" },
+      "gas_meter_ch_previous_day": { "name": "Gaszähler (Heizung, Vortag)" },
+      "boiler_ot_slave_version": { "name": "Heizkessel OpenTherm-Slave-Version" },
+      "boiler_ot_protocol_version": { "name": "Heizkessel OpenTherm-Protokollversion" },
+      "boiler_dhw_temperature": { "name": "Trinkwarmwassertemperatur" },
+      "boiler_dhw_setpoint": { "name": "Trinkwarmwasser-Sollwert" },
+      "boiler_dhw_hours": { "name": "Betriebsstunden Trinkwarmwasser" },
+      "boiler_dhw_flow_rate": { "name": "Volumenstrom Trinkwarmwasser" },
+      "boiler_ch_water_setpoint": { "name": "Heizungswasser-Sollwert" },
+      "boiler_ch_hours": { "name": "Betriebsstunden Heizung" },
+      "boiler_burner_starts": { "name": "Starts Heizkessel" },
+      "boiler_modulation_setpoint": { "name": "Modulationsgrad-Sollwert" },
+      "boiler_control_setpoint": { "name": "Regel-Sollwert" },
+      "boiler_modulation_level": { "name": "Modulationsgrad" },
+      "boiler_ch_pressure": { "name": "Heizungsdruck" },
+      "boiler_flame_loss_count": { "name": "Flammenabriss" },
+      "xtreme_delta_t": { "name": "Delta T" }
+    },
+    "binary_sensor": {
+      "is_active": { "name": "Aktiv" },
+      "heat_pump_demand": { "name": "Wärmeanforderung Wärmepumpe" },
+      "boiler_demand": { "name": "Wärmeanforderung Heizkessel" }
+    }
+  }
+}
